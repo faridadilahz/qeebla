@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # qeebla
 
 A new Flutter project.
@@ -15,3 +16,6 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+=======
+# qeebla
+>>>>>>> c05e73ebcb4016dfffd9a4ed4ef5130e48ded50c
