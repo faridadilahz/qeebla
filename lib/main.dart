@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const qeebla());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class qeebla extends StatelessWidget {
+  const qeebla({super.key});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'qeebla',
       theme: ThemeData(
         // This is the theme of your application.
         //
