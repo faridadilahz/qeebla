@@ -1,6 +1,8 @@
 // lib/screens/qeebla_compass_screen.dart
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
@@ -61,8 +63,9 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
 
     final String degreeRounded = '${widget.qiblaDirection.round()}°';
     final String cardinal = _getCardinalLabel(widget.qiblaDirection);
-    final String degreeExact =
-        widget.qiblaDirection.toStringAsFixed(1).replaceAll('.', ',');
+    final String degreeExact = widget.qiblaDirection
+        .toStringAsFixed(1)
+        .replaceAll('.', ',');
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -364,10 +367,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
                     size: 20,
                   ),
                   const SizedBox(width: AppTheme.spaceSm),
-                  Text(
-                    'Masjidil Haram, Makkah',
-                    style: AppTypography.titleMd,
-                  ),
+                  Text('Masjidil Haram, Makkah', style: AppTypography.titleMd),
                 ],
               ),
               Text(
@@ -403,9 +403,11 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.space2xl,
-            vertical: AppTheme.spaceMd,
+          padding: const EdgeInsets.only(
+            left: AppTheme.space2xl,
+            right: AppTheme.space2xl,
+            top: AppTheme.spaceMd,
+            bottom: AppTheme.spaceXl,
           ),
           child: Row(
             children: [
@@ -562,17 +564,21 @@ class _CompassDialPainter extends CustomPainter {
         ..color = isCardinal
             ? const Color(0xFF99462A)
             : (isIntercardinal
-                ? const Color(0xFF88726C)
-                : const Color(0xFFDBC1B9))
+                  ? const Color(0xFF88726C)
+                  : const Color(0xFFDBC1B9))
         ..strokeWidth = (isCardinal ? 2.2 : 1.2) * scale
         ..strokeCap = StrokeCap.round;
 
       final rad = (deg - 90) * (math.pi / 180);
       canvas.drawLine(
-        Offset(center.dx + rOuter * math.cos(rad),
-            center.dy + rOuter * math.sin(rad)),
-        Offset(center.dx + rInner * math.cos(rad),
-            center.dy + rInner * math.sin(rad)),
+        Offset(
+          center.dx + rOuter * math.cos(rad),
+          center.dy + rOuter * math.sin(rad),
+        ),
+        Offset(
+          center.dx + rInner * math.cos(rad),
+          center.dy + rInner * math.sin(rad),
+        ),
         tickPaint,
       );
     }
@@ -591,8 +597,7 @@ class _CompassDialPainter extends CustomPainter {
             fontFamily: 'Geist',
             fontSize: (isNorth ? 14 : 13) * scale,
             fontWeight: isNorth ? FontWeight.w700 : FontWeight.w600,
-            color:
-                isNorth ? const Color(0xFFD97757) : const Color(0xFF55433D),
+            color: isNorth ? const Color(0xFFD97757) : const Color(0xFF55433D),
           ),
         ),
         textDirection: TextDirection.ltr,
