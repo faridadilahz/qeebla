@@ -147,7 +147,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
                 ),
               ),
               const SizedBox(width: AppTheme.spaceSm),
-              Text('Qeebla', style: AppTypography.titleLg),
+              Text('qeebla', style: AppTypography.titleLg),
             ],
           ),
 
