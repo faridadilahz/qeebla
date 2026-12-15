@@ -77,7 +77,7 @@ flutter:
   fonts:
     - family: Geist
       fonts:
-        - asset: fonts/Geist.ttf
+        - asset: fonts/geist/Geist.ttf
   #       - asset: fonts/Schyler-Italic.ttf
   #         style: italic
   #   - family: Trajan Pro
