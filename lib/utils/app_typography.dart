@@ -6,10 +6,9 @@ class AppTypography {
   AppTypography._();
 
   static const String _fontGeist = 'Geist';
-  static const String _fontMono = 'SplineSansMono';
 
   // ===========================================================================
-  // DISPLAY & HEADLINE STYLES (GEIST)
+  // DISPLAY & HEADLINE STYLES
   // ===========================================================================
   static const TextStyle displayLg = TextStyle(
     fontFamily: _fontGeist,
@@ -59,7 +58,7 @@ class AppTypography {
   );
 
   // ===========================================================================
-  // TITLE & BODY STYLES (GEIST)
+  // TITLE & BODY STYLES
   // ===========================================================================
   static const TextStyle titleLg = TextStyle(
     fontFamily: _fontGeist,
@@ -98,7 +97,7 @@ class AppTypography {
   );
 
   // ===========================================================================
-  // LABEL & MONOSPACE STYLES
+  // LABEL & COORDINATE READOUT STYLES
   // ===========================================================================
   static const TextStyle labelLg = TextStyle(
     fontFamily: _fontGeist,
@@ -128,7 +127,7 @@ class AppTypography {
   );
 
   static const TextStyle monoMd = TextStyle(
-    fontFamily: _fontMono,
+    fontFamily: _fontGeist,
     fontSize: 13,
     fontWeight: FontWeight.w500,
     height: 18 / 13,
