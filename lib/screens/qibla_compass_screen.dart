@@ -1,4 +1,4 @@
-// lib/screens/qeebla_compass_screen.dart
+// lib/screens/qibla_compass_screen.dart
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
+import '../widgets/bottom_nav.dart';
 
 class QeeblaCompassScreen extends StatefulWidget {
   final String cityName;
@@ -14,6 +15,8 @@ class QeeblaCompassScreen extends StatefulWidget {
   final double compassHeading; // Arah hadap HP dari sensor kompas (0 - 360)
   final double distanceKm; // Jarak ke Masjidil Haram dalam km
   final bool isSensorCalibrated;
+  final bool showBottomNav;
+  final ValueChanged<int>? onTabSelected;
 
   const QeeblaCompassScreen({
     super.key,
@@ -23,6 +26,8 @@ class QeeblaCompassScreen extends StatefulWidget {
     this.compassHeading = 0.0,
     this.distanceKm = 7922,
     this.isSensorCalibrated = true,
+    this.showBottomNav = true,
+    this.onTabSelected,
   });
 
   @override
@@ -30,8 +35,6 @@ class QeeblaCompassScreen extends StatefulWidget {
 }
 
 class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
-  int _selectedTabIndex = 0;
-
   // Konversi derajat ke singkatan arah mata angin Indonesia
   String _getCardinalLabel(double deg) {
     final normalized = (deg % 360 + 360) % 360;
@@ -90,7 +93,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
                     // Top Degree Indicator
                     _buildDegreeIndicator(
                       isAligned: isAligned,
-                      headlineText: '$degreeRounded $cardinal',
+                      headlineText: '$degreeRounded$cardinal',
                       exactDegreeText: degreeExact,
                     ),
 
@@ -107,7 +110,12 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
         ),
       ),
       // 3. SHARED BOTTOM NAVIGATION
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: widget.showBottomNav
+          ? BottomNav(
+              currentIndex: 0,
+              onTap: (index) => widget.onTabSelected?.call(index),
+            )
+          : null,
     );
   }
 
@@ -238,7 +246,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
   }
 
   Widget _buildCompassDial({required bool isAligned}) {
-    // Rotasi piringan kompas (-compassHeading) & jarum Ka'bah (qibla - compassHeading)
     final double dialTurns = -widget.compassHeading / 360.0;
     final double needleTurns =
         (widget.qiblaDirection - widget.compassHeading) / 360.0;
@@ -250,7 +257,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          // Outer Ceramic Housing with Soft Ambient Elevation
           Container(
             width: 288,
             height: 288,
@@ -278,7 +284,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                // Layer 1: Rotating Compass Dial (Bezel, Ticks, U/T/S/B)
                 AnimatedRotation(
                   turns: dialTurns,
                   duration: AppTheme.needleSettleDuration,
@@ -288,8 +293,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
                     painter: _CompassDialPainter(),
                   ),
                 ),
-
-                // Layer 2: Rotating 3D Faceted Golden Needle + Kaaba Emblem
                 AnimatedRotation(
                   turns: needleTurns,
                   duration: AppTheme.needleSettleDuration,
@@ -299,8 +302,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
                     painter: _KaabaNeedlePainter(),
                   ),
                 ),
-
-                // Layer 3: Static 3D Center Pivot Cap
                 CustomPaint(
                   size: const Size(288, 288),
                   painter: _CenterPivotPainter(),
@@ -308,8 +309,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
               ],
             ),
           ),
-
-          // Top Alignment Notch (3D tactile diamond marker)
           Positioned(
             top: -7,
             child: Transform.rotate(
@@ -389,101 +388,6 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
       ),
     );
   }
-
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.outlineVariant.withValues(alpha: 0.4),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(
-            left: AppTheme.space2xl,
-            right: AppTheme.space2xl,
-            top: AppTheme.spaceMd,
-            bottom: AppTheme.spaceXl,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: _NavTabItem(
-                  icon: Icons.explore,
-                  outlinedIcon: Icons.explore_outlined,
-                  label: 'Kiblat',
-                  isSelected: _selectedTabIndex == 0,
-                  onTap: () => setState(() => _selectedTabIndex = 0),
-                ),
-              ),
-              const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
-                child: _NavTabItem(
-                  icon: Icons.schedule,
-                  outlinedIcon: Icons.schedule_outlined,
-                  label: 'Jadwal Sholat',
-                  isSelected: _selectedTabIndex == 1,
-                  onTap: () => setState(() => _selectedTabIndex = 1),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavTabItem extends StatelessWidget {
-  final IconData icon;
-  final IconData outlinedIcon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _NavTabItem({
-    required this.icon,
-    required this.outlinedIcon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? icon : outlinedIcon,
-              color: isSelected
-                  ? AppColors.claudeOrange
-                  : AppColors.onSurfaceVariant,
-              size: 24,
-            ),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              label,
-              style: AppTypography.labelMd.copyWith(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 // =============================================================================
@@ -495,7 +399,6 @@ class _CompassDialPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final scale = size.width / 300.0;
 
-    // 1. Outer Bezel Ring Gradient
     final bezelPaint = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
@@ -505,7 +408,6 @@ class _CompassDialPainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: center, radius: 144 * scale));
     canvas.drawCircle(center, 144 * scale, bezelPaint);
 
-    // 2. Recessed Dial Well Gradient + Stroke
     final wellRect = Rect.fromCircle(center: center, radius: 134 * scale);
     final wellPaint = Paint()
       ..shader = const RadialGradient(
@@ -522,7 +424,6 @@ class _CompassDialPainter extends CustomPainter {
       ..strokeWidth = 1.2 * scale;
     canvas.drawCircle(center, 134 * scale, wellBorder);
 
-    // 3. Dashed Track Circle (r = 98)
     _drawDashedCircle(
       canvas: canvas,
       center: center,
@@ -535,7 +436,6 @@ class _CompassDialPainter extends CustomPainter {
         ..strokeWidth = 1.0 * scale,
     );
 
-    // 4. Inner Well Circle (r = 44)
     canvas.drawCircle(
       center,
       44 * scale,
@@ -550,7 +450,6 @@ class _CompassDialPainter extends CustomPainter {
         ..strokeWidth = 1.0 * scale,
     );
 
-    // 5. Degree Tick Marks (every 15 deg)
     for (int deg = 0; deg < 360; deg += 15) {
       final bool isCardinal = deg % 90 == 0;
       final bool isIntercardinal = deg % 45 == 0 && !isCardinal;
@@ -564,8 +463,8 @@ class _CompassDialPainter extends CustomPainter {
         ..color = isCardinal
             ? const Color(0xFF99462A)
             : (isIntercardinal
-                  ? const Color(0xFF88726C)
-                  : const Color(0xFFDBC1B9))
+                ? const Color(0xFF88726C)
+                : const Color(0xFFDBC1B9))
         ..strokeWidth = (isCardinal ? 2.2 : 1.2) * scale
         ..strokeCap = StrokeCap.round;
 
@@ -583,7 +482,6 @@ class _CompassDialPainter extends CustomPainter {
       );
     }
 
-    // 6. Cardinal Markers (U, T, S, B)
     const cardinals = {0: 'U', 90: 'T', 180: 'S', 270: 'B'};
     cardinals.forEach((deg, label) {
       final bool isNorth = deg == 0;
@@ -649,7 +547,6 @@ class _KaabaNeedlePainter extends CustomPainter {
     final scale = size.width / 300.0;
     Offset pt(double x, double y) => Offset(x * scale, y * scale);
 
-    // 1. Soft 3D Float Shadow for Needle
     final shadowPath = Path()
       ..moveTo(150 * scale, 33 * scale)
       ..lineTo(158.5 * scale, 150 * scale)
@@ -666,7 +563,6 @@ class _KaabaNeedlePainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.5 * scale),
     );
 
-    // 2. Faceted Counterweight Tail
     final tailLeft = Path()
       ..moveTo(150 * scale, 150 * scale)
       ..lineTo(146 * scale, 196 * scale)
@@ -681,7 +577,6 @@ class _KaabaNeedlePainter extends CustomPainter {
       ..close();
     canvas.drawPath(tailRight, Paint()..color = const Color(0xFFC4B0A7));
 
-    // 3. Faceted Golden Pointer Shaft (lit left, shaded right)
     final shaftLeft = Path()
       ..moveTo(150 * scale, 48 * scale)
       ..lineTo(141.5 * scale, 150 * scale)
@@ -696,7 +591,6 @@ class _KaabaNeedlePainter extends CustomPainter {
       ..close();
     canvas.drawPath(shaftRight, Paint()..color = const Color(0xFFB58625));
 
-    // 4. 3D Beveled Kaaba Emblem at Tip
     final outerRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(139 * scale, 33 * scale, 22 * scale, 22 * scale),
       Radius.circular(4.5 * scale),
@@ -716,7 +610,6 @@ class _KaabaNeedlePainter extends CustomPainter {
     );
     canvas.drawRRect(innerRect, Paint()..color = const Color(0xFF390B00));
 
-    // Kiswah Gold Band & Door Accent
     canvas.drawLine(
       pt(141, 40.5),
       pt(159, 40.5),
@@ -747,7 +640,6 @@ class _CenterPivotPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final scale = size.width / 300.0;
 
-    // Shadow under cap
     canvas.drawCircle(
       center + Offset(1.0 * scale, 2.5 * scale),
       11 * scale,
@@ -756,7 +648,6 @@ class _CenterPivotPainter extends CustomPainter {
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 * scale),
     );
 
-    // Outer Espresso Cap
     final capPaint = Paint()
       ..shader = const RadialGradient(
         center: Alignment(-0.24, -0.30),
@@ -766,7 +657,6 @@ class _CenterPivotPainter extends CustomPainter {
       ).createShader(Rect.fromCircle(center: center, radius: 11 * scale));
     canvas.drawCircle(center, 11 * scale, capPaint);
 
-    // Inner Gold Pin
     final pinPaint = Paint()
       ..shader = const RadialGradient(
         center: Alignment(-0.30, -0.40),

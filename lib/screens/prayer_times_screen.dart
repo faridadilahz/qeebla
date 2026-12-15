@@ -1,8 +1,10 @@
 // lib/screens/prayer_times_screen.dart
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
+import '../widgets/bottom_nav.dart';
 
 enum PrayerStatus { passed, next, upcoming }
 
@@ -33,6 +35,7 @@ class PrayerTimesScreen extends StatefulWidget {
   final String countdownText;
   final String remainingShortText;
   final List<PrayerItem> prayers;
+  final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
 
   const PrayerTimesScreen({
@@ -47,6 +50,7 @@ class PrayerTimesScreen extends StatefulWidget {
     this.countdownText = '01:42:18',
     this.remainingShortText = '1j 42m lagi',
     this.prayers = _defaultPrayers,
+    this.showBottomNav = true,
     this.onTabSelected,
   });
 
@@ -121,9 +125,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             // 1. SHARED APP HEADER
             _buildHeader(),
 
-            // 2. MAIN PRAYER TIMES CONTENT
+            // 2. MAIN PRAYER TIMES CONTENT (RESPONSIVE FULL HEIGHT)
             Expanded(
-              child: SingleChildScrollView(
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppTheme.spaceXl,
                   AppTheme.spaceSm,
@@ -137,12 +141,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     _buildDateHeader(),
                     const SizedBox(height: AppTheme.spaceXl),
 
-                    // Hero Next Prayer Countdown Card (Claude Orange)
+                    // Hero Next Prayer Countdown Card (Style tetap sesuai kustomisasi)
                     _buildCountdownCard(),
                     const SizedBox(height: AppTheme.spaceXl),
 
-                    // 5 Daily Prayers Section
-                    _buildPrayerListSection(),
+                    // 5 Daily Prayers Section (Mengisi sisa tinggi layar)
+                    Expanded(
+                      child: _buildPrayerListSection(),
+                    ),
                   ],
                 ),
               ),
@@ -151,7 +157,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
       ),
       // 3. SHARED BOTTOM NAVIGATION
-      bottomNavigationBar: _buildBottomNav(),
+      bottomNavigationBar: widget.showBottomNav
+          ? BottomNav(
+              currentIndex: 1,
+              onTap: (index) => widget.onTabSelected?.call(index),
+            )
+          : null,
     );
   }
 
@@ -247,14 +258,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 children: [
                   const Icon(
                     Icons.wb_sunny,
-                    color: AppColors.onClaudeOrange,
+                    color: AppColors.surfaceContainerLowest,
                     size: 20,
                   ),
                   const SizedBox(width: AppTheme.spaceSm),
                   Text(
                     'Berikutnya · ${widget.nextPrayerName}',
                     style: AppTypography.titleLg.copyWith(
-                      color: AppColors.onClaudeOrange,
+                      color: AppColors.surfaceContainerLowest,
                     ),
                   ),
                 ],
@@ -262,7 +273,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               Text(
                 widget.nextPrayerTime,
                 style: AppTypography.labelMd
-                    .copyWith(color: AppColors.onClaudeOrange)
+                    .copyWith(color: AppColors.surfaceContainerLowest)
                     .tabular,
               ),
             ],
@@ -277,7 +288,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               Text(
                 widget.countdownText,
                 style: AppTypography.displayLgMobile
-                    .copyWith(color: AppColors.onClaudeOrange)
+                    .copyWith(color: AppColors.surfaceContainerLowest)
                     .tabular,
               ),
               Container(
@@ -306,7 +317,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(
-                  color: AppColors.onClaudeOrange.withValues(alpha: 0.15),
+                  color: AppColors.surfaceContainerLowest.withValues(
+                    alpha: 0.15,
+                  ),
                 ),
               ),
             ),
@@ -316,13 +329,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 Text(
                   widget.subLocation,
                   style: AppTypography.bodyMd.copyWith(
-                    color: AppColors.onClaudeOrange,
+                    color: AppColors.surfaceContainerLowest,
                   ),
                 ),
                 Text(
                   widget.utcOffsetLabel,
                   style: AppTypography.labelMd
-                      .copyWith(color: AppColors.onClaudeOrange)
+                      .copyWith(color: AppColors.surfaceContainerLowest)
                       .tabular,
                 ),
               ],
@@ -355,64 +368,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
         const SizedBox(height: AppTheme.spaceSm),
 
-        // 5 Daily Prayer Rows
-        ListView.separated(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _prayerList.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spaceSm),
-          itemBuilder: (context, index) {
-            final item = _prayerList[index];
-            return _PrayerRowTile(
-              item: item,
-              onNotificationTap: () => _toggleNotification(index),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.outlineVariant.withValues(alpha: 0.4),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppTheme.space2xl,
-            vertical: AppTheme.spaceMd,
-          ),
-          child: Row(
+        // 5 Daily Prayer Rows (Setara grid-rows-5 flex-1)
+        Expanded(
+          child: Column(
             children: [
-              Expanded(
-                child: _NavTabItem(
-                  icon: Icons.explore_outlined,
-                  label: 'Kiblat',
-                  isSelected: false,
-                  onTap: () => widget.onTabSelected?.call(0),
+              for (int index = 0; index < _prayerList.length; index++) ...[
+                if (index > 0) const SizedBox(height: AppTheme.spaceSm),
+                Expanded(
+                  child: _PrayerRowTile(
+                    item: _prayerList[index],
+                    onNotificationTap: () => _toggleNotification(index),
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppTheme.spaceMd),
-              Expanded(
-                child: _NavTabItem(
-                  icon: Icons.schedule,
-                  label: 'Jadwal Sholat',
-                  isSelected: true,
-                  onTap: () => widget.onTabSelected?.call(1),
-                ),
-              ),
+              ],
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -421,10 +393,7 @@ class _PrayerRowTile extends StatelessWidget {
   final PrayerItem item;
   final VoidCallback onNotificationTap;
 
-  const _PrayerRowTile({
-    required this.item,
-    required this.onNotificationTap,
-  });
+  const _PrayerRowTile({required this.item, required this.onNotificationTap});
 
   @override
   Widget build(BuildContext context) {
@@ -448,8 +417,9 @@ class _PrayerRowTile extends StatelessWidget {
         ? AppColors.claudeOrange
         : (isPassed ? AppColors.onSurfaceVariant : AppColors.primary);
 
-    final Color titleColor =
-        isPassed ? AppColors.onSurfaceVariant : AppColors.onSurface;
+    final Color titleColor = isPassed
+        ? AppColors.onSurfaceVariant
+        : AppColors.onSurface;
 
     final Color timeColor = isNext
         ? AppColors.primary
@@ -458,7 +428,7 @@ class _PrayerRowTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppTheme.spaceLg,
-        vertical: AppTheme.spaceMd,
+        vertical: AppTheme.spaceSm,
       ),
       decoration: BoxDecoration(
         color: bgColor,
@@ -467,6 +437,7 @@ class _PrayerRowTile extends StatelessWidget {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Left: Icon + Prayer Name + Optional "Berikutnya" Pill
           Row(
@@ -533,52 +504,6 @@ class _PrayerRowTile extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _NavTabItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _NavTabItem({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected
-                  ? AppColors.claudeOrange
-                  : AppColors.onSurfaceVariant,
-              size: 24,
-            ),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              label,
-              style: AppTypography.labelMd.copyWith(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

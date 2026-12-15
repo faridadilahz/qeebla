@@ -1,5 +1,6 @@
 // lib/main.dart
 import 'package:flutter/material.dart';
+import 'screens/main_shell_screen.dart';
 import 'screens/qibla_compass_screen.dart';
 import 'utils/app_theme.dart';
 
@@ -13,10 +14,10 @@ class QeeblaApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Qeebla',
+      title: 'qeebla',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const QeeblaCompassScreen(),
+      home: const MainShellScreen(),
     );
   }
 }
