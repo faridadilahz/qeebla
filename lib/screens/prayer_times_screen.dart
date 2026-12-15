@@ -1,0 +1,585 @@
+// lib/screens/prayer_times_screen.dart
+import 'package:flutter/material.dart';
+import '../utils/app_colors.dart';
+import '../utils/app_theme.dart';
+import '../utils/app_typography.dart';
+
+enum PrayerStatus { passed, next, upcoming }
+
+class PrayerItem {
+  final String name;
+  final String time;
+  final IconData icon;
+  final PrayerStatus status;
+  final bool isNotificationEnabled;
+
+  const PrayerItem({
+    required this.name,
+    required this.time,
+    required this.icon,
+    required this.status,
+    this.isNotificationEnabled = true,
+  });
+}
+
+class PrayerTimesScreen extends StatefulWidget {
+  final String cityName;
+  final String subLocation;
+  final String timezoneBadge;
+  final String utcOffsetLabel;
+  final String formattedDate;
+  final String nextPrayerName;
+  final String nextPrayerTime;
+  final String countdownText;
+  final String remainingShortText;
+  final List<PrayerItem> prayers;
+  final ValueChanged<int>? onTabSelected;
+
+  const PrayerTimesScreen({
+    super.key,
+    this.cityName = 'Jakarta',
+    this.subLocation = 'Jakarta Pusat · Kemenag RI',
+    this.timezoneBadge = 'WIB',
+    this.utcOffsetLabel = 'UTC+7',
+    this.formattedDate = 'Sel, 15 Des',
+    this.nextPrayerName = 'Ashar',
+    this.nextPrayerTime = '15:14 WIB',
+    this.countdownText = '01:42:18',
+    this.remainingShortText = '1j 42m lagi',
+    this.prayers = _defaultPrayers,
+    this.onTabSelected,
+  });
+
+  static const List<PrayerItem> _defaultPrayers = [
+    PrayerItem(
+      name: 'Subuh',
+      time: '04:12',
+      icon: Icons.wb_twilight,
+      status: PrayerStatus.passed,
+    ),
+    PrayerItem(
+      name: 'Dzuhur',
+      time: '11:51',
+      icon: Icons.light_mode_outlined,
+      status: PrayerStatus.passed,
+    ),
+    PrayerItem(
+      name: 'Ashar',
+      time: '15:14',
+      icon: Icons.wb_sunny,
+      status: PrayerStatus.next,
+    ),
+    PrayerItem(
+      name: 'Maghrib',
+      time: '17:58',
+      icon: Icons.nights_stay_outlined,
+      status: PrayerStatus.upcoming,
+    ),
+    PrayerItem(
+      name: 'Isya',
+      time: '19:12',
+      icon: Icons.bedtime_outlined,
+      status: PrayerStatus.upcoming,
+    ),
+  ];
+
+  @override
+  State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
+}
+
+class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
+  late List<PrayerItem> _prayerList;
+
+  @override
+  void initState() {
+    super.initState();
+    _prayerList = List.of(widget.prayers);
+  }
+
+  void _toggleNotification(int index) {
+    final item = _prayerList[index];
+    if (item.status == PrayerStatus.passed) return;
+
+    setState(() {
+      _prayerList[index] = PrayerItem(
+        name: item.name,
+        time: item.time,
+        icon: item.icon,
+        status: item.status,
+        isNotificationEnabled: !item.isNotificationEnabled,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // 1. SHARED APP HEADER
+            _buildHeader(),
+
+            // 2. MAIN PRAYER TIMES CONTENT
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.spaceXl,
+                  AppTheme.spaceSm,
+                  AppTheme.spaceXl,
+                  AppTheme.space2xl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Title & Date Row
+                    _buildDateHeader(),
+                    const SizedBox(height: AppTheme.spaceXl),
+
+                    // Hero Next Prayer Countdown Card (Claude Orange)
+                    _buildCountdownCard(),
+                    const SizedBox(height: AppTheme.spaceXl),
+
+                    // 5 Daily Prayers Section
+                    _buildPrayerListSection(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      // 3. SHARED BOTTOM NAVIGATION
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppTheme.spaceXl,
+        AppTheme.spaceXl,
+        AppTheme.spaceXl,
+        AppTheme.spaceMd,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Brand Logo & Title
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.claudeOrange,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+                child: const Icon(
+                  Icons.explore,
+                  color: AppColors.onClaudeOrange,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: AppTheme.spaceSm),
+              Text('Qeebla', style: AppTypography.titleLg),
+            ],
+          ),
+
+          // City & Timezone Badge
+          Row(
+            children: [
+              Text(widget.cityName, style: AppTypography.labelLg),
+              const SizedBox(width: AppTheme.spaceSm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spaceMd,
+                  vertical: AppTheme.spaceXs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.claudeOrangeTint,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                  border: Border.all(
+                    color: AppColors.claudeOrange.withValues(alpha: 0.3),
+                  ),
+                ),
+                child: Text(
+                  widget.timezoneBadge,
+                  style: AppTypography.labelMd
+                      .copyWith(color: AppColors.primary)
+                      .tabular,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text('Jadwal Sholat', style: AppTypography.headlineLgMobile),
+        Text(widget.formattedDate, style: AppTypography.bodyMd.tabular),
+      ],
+    );
+  }
+
+  Widget _buildCountdownCard() {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.space2xl),
+      decoration: BoxDecoration(
+        color: AppColors.claudeOrange,
+        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+      ),
+      child: Column(
+        children: [
+          // Header: Berikutnya · Ashar | 15:14 WIB
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.wb_sunny,
+                    color: AppColors.onClaudeOrange,
+                    size: 20,
+                  ),
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Text(
+                    'Berikutnya · ${widget.nextPrayerName}',
+                    style: AppTypography.titleLg.copyWith(
+                      color: AppColors.onClaudeOrange,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                widget.nextPrayerTime,
+                style: AppTypography.labelMd
+                    .copyWith(color: AppColors.onClaudeOrange)
+                    .tabular,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+
+          // Middle: 01:42:18 | Pill Badge "1j 42m lagi"
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                widget.countdownText,
+                style: AppTypography.displayLgMobile
+                    .copyWith(color: AppColors.onClaudeOrange)
+                    .tabular,
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppTheme.spaceMd,
+                  vertical: AppTheme.spaceXs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerLowest,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                ),
+                child: Text(
+                  widget.remainingShortText,
+                  style: AppTypography.labelMd
+                      .copyWith(color: AppColors.primary)
+                      .tabular,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+
+          // Footer: Jakarta Pusat · Kemenag RI | UTC+7
+          Container(
+            padding: const EdgeInsets.only(top: AppTheme.spaceSm),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: AppColors.onClaudeOrange.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  widget.subLocation,
+                  style: AppTypography.bodyMd.copyWith(
+                    color: AppColors.onClaudeOrange,
+                  ),
+                ),
+                Text(
+                  widget.utcOffsetLabel,
+                  style: AppTypography.labelMd
+                      .copyWith(color: AppColors.onClaudeOrange)
+                      .tabular,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrayerListSection() {
+    return Column(
+      children: [
+        // Section Label Row
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTheme.spaceXs),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'JADWAL HARI INI',
+                style: AppTypography.labelMd.copyWith(letterSpacing: 0.8),
+              ),
+              Text(
+                '${_prayerList.length} Waktu',
+                style: AppTypography.labelMd.tabular,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTheme.spaceSm),
+
+        // 5 Daily Prayer Rows
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: _prayerList.length,
+          separatorBuilder: (_, _) => const SizedBox(height: AppTheme.spaceSm),
+          itemBuilder: (context, index) {
+            final item = _prayerList[index];
+            return _PrayerRowTile(
+              item: item,
+              onNotificationTap: () => _toggleNotification(index),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.outlineVariant.withValues(alpha: 0.4),
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.space2xl,
+            vertical: AppTheme.spaceMd,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _NavTabItem(
+                  icon: Icons.explore_outlined,
+                  label: 'Kiblat',
+                  isSelected: false,
+                  onTap: () => widget.onTabSelected?.call(0),
+                ),
+              ),
+              const SizedBox(width: AppTheme.spaceMd),
+              Expanded(
+                child: _NavTabItem(
+                  icon: Icons.schedule,
+                  label: 'Jadwal Sholat',
+                  isSelected: true,
+                  onTap: () => widget.onTabSelected?.call(1),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrayerRowTile extends StatelessWidget {
+  final PrayerItem item;
+  final VoidCallback onNotificationTap;
+
+  const _PrayerRowTile({
+    required this.item,
+    required this.onNotificationTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isPassed = item.status == PrayerStatus.passed;
+    final bool isNext = item.status == PrayerStatus.next;
+
+    final Color bgColor = isPassed
+        ? AppColors.surfaceContainerLow
+        : AppColors.surfaceContainerLowest;
+
+    final BorderSide borderSide = isNext
+        ? const BorderSide(color: AppColors.claudeOrange, width: 2.0)
+        : BorderSide(
+            color: AppColors.outlineVariant.withValues(
+              alpha: isPassed ? 0.4 : 0.5,
+            ),
+            width: 1.0,
+          );
+
+    final Color leadingIconColor = isNext
+        ? AppColors.claudeOrange
+        : (isPassed ? AppColors.onSurfaceVariant : AppColors.primary);
+
+    final Color titleColor =
+        isPassed ? AppColors.onSurfaceVariant : AppColors.onSurface;
+
+    final Color timeColor = isNext
+        ? AppColors.primary
+        : (isPassed ? AppColors.onSurfaceVariant : AppColors.onSurface);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceLg,
+        vertical: AppTheme.spaceMd,
+      ),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+        border: Border.fromBorderSide(borderSide),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Left: Icon + Prayer Name + Optional "Berikutnya" Pill
+          Row(
+            children: [
+              Icon(item.icon, color: leadingIconColor, size: 22),
+              const SizedBox(width: AppTheme.spaceMd),
+              Text(
+                item.name,
+                style: AppTypography.titleMd.copyWith(color: titleColor),
+              ),
+              if (isNext) ...[
+                const SizedBox(width: AppTheme.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTheme.spaceSm,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.claudeOrangeTint,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                  ),
+                  child: Text(
+                    'Berikutnya',
+                    style: AppTypography.labelMd.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+
+          // Right: Time + Checkmark / Notification Bell
+          Row(
+            children: [
+              Text(
+                item.time,
+                style: AppTypography.titleMd.copyWith(color: timeColor).tabular,
+              ),
+              const SizedBox(width: AppTheme.spaceMd),
+              if (isPassed)
+                const Icon(
+                  Icons.check_circle,
+                  color: AppColors.primary,
+                  size: 22,
+                )
+              else
+                GestureDetector(
+                  onTap: onNotificationTap,
+                  child: Icon(
+                    isNext
+                        ? (item.isNotificationEnabled
+                            ? Icons.notifications_active
+                            : Icons.notifications_off_outlined)
+                        : (item.isNotificationEnabled
+                            ? Icons.notifications_outlined
+                            : Icons.notifications_off_outlined),
+                    color: isNext && item.isNotificationEnabled
+                        ? AppColors.claudeOrange
+                        : AppColors.onSurfaceVariant,
+                    size: 22,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavTabItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavTabItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color: isSelected
+                  ? AppColors.claudeOrange
+                  : AppColors.onSurfaceVariant,
+              size: 24,
+            ),
+            const SizedBox(height: AppTheme.spaceXs),
+            Text(
+              label,
+              style: AppTypography.labelMd.copyWith(
+                color: isSelected
+                    ? AppColors.primary
+                    : AppColors.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
