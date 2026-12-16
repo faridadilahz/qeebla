@@ -5,6 +5,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
 import '../widgets/bottom_nav.dart';
+import 'city_search_screen.dart';
 
 enum PrayerStatus { passed, next, upcoming }
 
@@ -146,9 +147,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     const SizedBox(height: AppTheme.spaceXl),
 
                     // 5 Daily Prayers Section (Mengisi sisa tinggi layar)
-                    Expanded(
-                      child: _buildPrayerListSection(),
-                    ),
+                    Expanded(child: _buildPrayerListSection()),
                   ],
                 ),
               ),
@@ -198,31 +197,53 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ],
           ),
 
-          // City & Timezone Badge
-          Row(
-            children: [
-              Text(widget.cityName, style: AppTypography.labelLg),
-              const SizedBox(width: AppTheme.spaceSm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTheme.spaceMd,
-                  vertical: AppTheme.spaceXs,
+          // City & Timezone Badge (Sekarang bisa di-tap!)
+          InkWell(
+            onTap: () async {
+              final result = await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      CitySearchScreen(selectedCityName: widget.cityName),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.claudeOrangeTint,
-                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                  border: Border.all(
-                    color: AppColors.claudeOrange.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Text(
-                  widget.timezoneBadge,
-                  style: AppTypography.labelMd
-                      .copyWith(color: AppColors.primary)
-                      .tabular,
-                ),
+              );
+              if (result is CityRegion) {
+                debugPrint(
+                  'Wilayah dipilih: ${result.name} (${result.timezone})',
+                );
+              }
+            },
+            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppTheme.spaceXs,
+                vertical: AppTheme.spaceXs,
               ),
-            ],
+              child: Row(
+                children: [
+                  Text(widget.cityName, style: AppTypography.labelLg),
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.spaceMd,
+                      vertical: AppTheme.spaceXs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.claudeOrangeTint,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                      border: Border.all(
+                        color: AppColors.claudeOrange.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Text(
+                      widget.timezoneBadge,
+                      style: AppTypography.labelMd
+                          .copyWith(color: AppColors.primary)
+                          .tabular,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -490,11 +511,11 @@ class _PrayerRowTile extends StatelessWidget {
                   child: Icon(
                     isNext
                         ? (item.isNotificationEnabled
-                            ? Icons.notifications_active
-                            : Icons.notifications_off_outlined)
+                              ? Icons.notifications_active
+                              : Icons.notifications_off_outlined)
                         : (item.isNotificationEnabled
-                            ? Icons.notifications_outlined
-                            : Icons.notifications_off_outlined),
+                              ? Icons.notifications_outlined
+                              : Icons.notifications_off_outlined),
                     color: isNext && item.isNotificationEnabled
                         ? AppColors.claudeOrange
                         : AppColors.onSurfaceVariant,
