@@ -197,9 +197,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ],
           ),
 
-          // City & Timezone Badge (Sekarang bisa di-tap!)
-          InkWell(
-            onTap: () async {
+          // City & Timezone Badge dengan efek ElevatedButton
+          ElevatedButton(
+            onPressed: () async {
               final result = await Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>
@@ -212,37 +212,49 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 );
               }
             },
-            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spaceXs,
-                vertical: AppTheme.spaceXs,
+            style: ElevatedButton.styleFrom(
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceMd,
+                AppTheme.spaceXs,
+                AppTheme.spaceXs,
+                AppTheme.spaceXs,
               ),
-              child: Row(
-                children: [
-                  Text(widget.cityName, style: AppTypography.labelLg),
-                  const SizedBox(width: AppTheme.spaceSm),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppTheme.spaceMd,
-                      vertical: AppTheme.spaceXs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.claudeOrangeTint,
-                      borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                      border: Border.all(
-                        color: AppColors.claudeOrange.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Text(
-                      widget.timezoneBadge,
-                      style: AppTypography.labelMd
-                          .copyWith(color: AppColors.primary)
-                          .tabular,
+              backgroundColor: AppColors.surfaceContainerLowest,
+              foregroundColor: AppColors.claudeOrange,
+              elevation: 1,
+              shadowColor: Colors.black.withValues(alpha: 0.1),
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Text(widget.cityName, style: AppTypography.labelLg),
+                const SizedBox(width: AppTheme.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTheme.spaceMd,
+                    vertical: AppTheme.spaceXs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.claudeOrangeTint,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                    border: Border.all(
+                      color: AppColors.claudeOrange.withValues(alpha: 0.3),
                     ),
                   ),
-                ],
-              ),
+                  child: Text(
+                    widget.timezoneBadge,
+                    style: AppTypography.labelMd
+                        .copyWith(color: AppColors.primary)
+                        .tabular,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -491,7 +503,7 @@ class _PrayerRowTile extends StatelessWidget {
             ],
           ),
 
-          // Right: Time + Checkmark / Notification Bell
+          // Right: Time + Checkmark / Notification Bell Button
           Row(
             children: [
               Text(
@@ -500,14 +512,31 @@ class _PrayerRowTile extends StatelessWidget {
               ),
               const SizedBox(width: AppTheme.spaceMd),
               if (isPassed)
-                const Icon(
-                  Icons.check_circle,
-                  color: AppColors.primary,
-                  size: 22,
+                const SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: Icon(
+                    Icons.check_circle,
+                    color: AppColors.primary,
+                    size: 22,
+                  ),
                 )
               else
-                GestureDetector(
-                  onTap: onNotificationTap,
+                ElevatedButton(
+                  onPressed: onNotificationTap,
+                  style: ElevatedButton.styleFrom(
+                    fixedSize: const Size(34, 34),
+                    minimumSize: Size.zero,
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    backgroundColor: isNext && item.isNotificationEnabled
+                        ? AppColors.claudeOrangeTint
+                        : AppColors.surfaceContainerLow,
+                    foregroundColor: AppColors.claudeOrange,
+                    elevation: 1,
+                    shadowColor: Colors.black.withValues(alpha: 0.08),
+                    shape: const CircleBorder(),
+                  ),
                   child: Icon(
                     isNext
                         ? (item.isNotificationEnabled
@@ -519,7 +548,7 @@ class _PrayerRowTile extends StatelessWidget {
                     color: isNext && item.isNotificationEnabled
                         ? AppColors.claudeOrange
                         : AppColors.onSurfaceVariant,
-                    size: 22,
+                    size: 19,
                   ),
                 ),
             ],

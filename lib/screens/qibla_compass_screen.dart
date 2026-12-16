@@ -7,6 +7,7 @@ import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
 import '../widgets/bottom_nav.dart';
+import 'city_search_screen.dart';
 
 class QeeblaCompassScreen extends StatefulWidget {
   final String cityName;
@@ -17,6 +18,7 @@ class QeeblaCompassScreen extends StatefulWidget {
   final bool isSensorCalibrated;
   final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
+  final VoidCallback? onLocationCardTap;
 
   const QeeblaCompassScreen({
     super.key,
@@ -28,6 +30,7 @@ class QeeblaCompassScreen extends StatefulWidget {
     this.isSensorCalibrated = true,
     this.showBottomNav = true,
     this.onTabSelected,
+    this.onLocationCardTap,
   });
 
   @override
@@ -151,31 +154,65 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
             ],
           ),
 
-          // City & Timezone Pill Badge
-          Row(
-            children: [
-              Text(widget.cityName, style: AppTypography.labelLg),
-              const SizedBox(width: AppTheme.spaceSm),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppTheme.spaceMd,
-                  vertical: AppTheme.spaceXs,
+          // City & Timezone Pill Badge dengan efek ElevatedButton
+          ElevatedButton(
+            onPressed: () async {
+              final result = await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      CitySearchScreen(selectedCityName: widget.cityName),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.claudeOrangeTint,
-                  borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-                  border: Border.all(
-                    color: AppColors.claudeOrange.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Text(
-                  widget.timezoneBadge,
-                  style: AppTypography.labelMd
-                      .copyWith(color: AppColors.primary)
-                      .tabular,
+              );
+              if (result is CityRegion) {
+                debugPrint(
+                  'Wilayah dipilih: ${result.name} (${result.timezone})',
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceMd,
+                AppTheme.spaceXs,
+                AppTheme.spaceXs,
+                AppTheme.spaceXs,
+              ),
+              backgroundColor: AppColors.surfaceContainerLowest,
+              foregroundColor: AppColors.claudeOrange,
+              elevation: 1,
+              shadowColor: Colors.black.withValues(alpha: 0.1),
+              shape: StadiumBorder(
+                side: BorderSide(
+                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
                 ),
               ),
-            ],
+            ),
+            child: Row(
+              children: [
+                Text(widget.cityName, style: AppTypography.labelLg),
+                const SizedBox(width: AppTheme.spaceSm),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppTheme.spaceMd,
+                    vertical: AppTheme.spaceXs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.claudeOrangeTint,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                    border: Border.all(
+                      color: AppColors.claudeOrange.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    widget.timezoneBadge,
+                    style: AppTypography.labelMd
+                        .copyWith(color: AppColors.primary)
+                        .tabular,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -342,14 +379,21 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
   }
 
   Widget _buildLocationCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppTheme.spaceLg),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
-        border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.6),
+    return ElevatedButton(
+      onPressed: widget.onLocationCardTap ?? () {},
+      style: ElevatedButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        backgroundColor: AppColors.surfaceContainerLowest,
+        foregroundColor: AppColors.claudeOrange,
+        elevation: 1,
+        shadowColor: Colors.black.withValues(alpha: 0.1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+          side: BorderSide(
+            color: AppColors.outlineVariant.withValues(alpha: 0.6),
+          ),
         ),
       ),
       child: Column(

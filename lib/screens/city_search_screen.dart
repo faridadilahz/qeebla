@@ -209,9 +209,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) {
-    // Variabel ukuran agar konsisten antara radius InkWell dan Container
-    const double buttonRadius =
-        12.0; // Ubah angka ini (misal 8, 12, atau 14) sesuai selera
+    const double buttonRadius = 12.0;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -221,40 +219,41 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         AppTheme.spaceMd,
       ),
       child: SizedBox(
-        height: 48, // Sedikit diperbesar agar proporsional dengan ikon yang lebih besar
+        height: 48,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Tombol kembali di sisi kiri
+            // Tombol kembali dengan efek ElevatedButton
             Align(
               alignment: Alignment.centerLeft,
-              child: InkWell(
-                onTap: () => Navigator.of(context).maybePop(),
-                // 1. Sesuaikan radius efek klik agar mengikuti bentuk kotak membulat
-                borderRadius: BorderRadius.circular(buttonRadius),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainerLowest,
-                    // 2. Hapus `shape: BoxShape.circle`, ganti dengan `borderRadius`
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                style: ElevatedButton.styleFrom(
+                  fixedSize: const Size(48, 48),
+                  minimumSize: Size.zero,
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  backgroundColor: AppColors.surfaceContainerLowest,
+                  foregroundColor: AppColors.onSurface,
+                  elevation: 1,
+                  shadowColor: Colors.black.withValues(alpha: 0.12),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(buttonRadius),
-                    border: Border.all(
+                    side: BorderSide(
                       color: AppColors.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: AppColors.onSurface,
-                    // 3. Perbesar ukuran ikon (misal dari 24 menjadi 26 atau 28)
-                    size: 28,
-                  ),
+                ),
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: AppColors.onSurface,
+                  size: 26,
                 ),
               ),
             ),
             // Teks judul tepat di tengah layar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 52),
+              padding: const EdgeInsets.symmetric(horizontal: 56),
               child: Text(
                 'Pilih Wilayah',
                 style: AppTypography.headlineMd,
@@ -315,59 +314,63 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   }
 
   Widget _buildGpsActionCard(BuildContext context) {
-    return InkWell(
-      onTap: () {
+    return ElevatedButton(
+      onPressed: () {
         if (widget.onUseCurrentLocation != null) {
           widget.onUseCurrentLocation!();
         } else {
           Navigator.of(context).pop('USE_GPS');
         }
       },
-      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-      child: Container(
+      style: ElevatedButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: const EdgeInsets.all(AppTheme.spaceLg),
-        decoration: BoxDecoration(
-          color: AppColors.claudeOrangeTint,
+        backgroundColor: AppColors.claudeOrangeTint,
+        foregroundColor: AppColors.claudeOrange,
+        elevation: 1,
+        shadowColor: AppColors.claudeOrange.withValues(alpha: 0.2),
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          border: Border.all(color: AppColors.claudeOrange),
+          side: const BorderSide(color: AppColors.claudeOrange),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.claudeOrange.withValues(alpha: 0.3),
-                ),
-              ),
-              child: const Icon(
-                Icons.my_location,
-                color: AppColors.claudeOrange,
-                size: 20,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.claudeOrange.withValues(alpha: 0.3),
               ),
             ),
-            const SizedBox(width: AppTheme.spaceMd),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Gunakan Lokasi Saat Ini',
-                    style: AppTypography.titleMd.copyWith(
-                      color: AppColors.onClaudeOrange,
-                    ),
+            child: const Icon(
+              Icons.my_location,
+              color: AppColors.claudeOrange,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: AppTheme.spaceMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Gunakan Lokasi Saat Ini',
+                  style: AppTypography.titleMd.copyWith(
+                    color: AppColors.onClaudeOrange,
                   ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text('Deteksi otomatis via GPS', style: AppTypography.bodyMd),
-                ],
-              ),
+                ),
+                const SizedBox(height: AppTheme.spaceXs),
+                Text('Deteksi otomatis via GPS', style: AppTypography.bodyMd),
+              ],
             ),
-            const Icon(Icons.chevron_right, color: AppColors.primary, size: 22),
-          ],
-        ),
+          ),
+          const Icon(Icons.chevron_right, color: AppColors.primary, size: 22),
+        ],
       ),
     );
   }
@@ -386,74 +389,78 @@ class _CityCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-      child: Container(
+    return ElevatedButton(
+      onPressed: onTap,
+      style: ElevatedButton.styleFrom(
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         padding: const EdgeInsets.symmetric(
           horizontal: AppTheme.spaceLg,
           vertical: AppTheme.spaceMd,
         ),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLowest,
+        backgroundColor: AppColors.surfaceContainerLowest,
+        foregroundColor: AppColors.claudeOrange,
+        elevation: isSelected ? 2 : 1,
+        shadowColor: Colors.black.withValues(alpha: 0.1),
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          border: Border.all(
+          side: BorderSide(
             color: isSelected
                 ? AppColors.claudeOrange
                 : AppColors.outlineVariant.withValues(alpha: 0.5),
             width: isSelected ? 2.0 : 1.0,
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          city.name,
-                          style: AppTypography.titleMd,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        city.name,
+                        style: AppTypography.titleMd,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (isSelected) ...[
-                        const SizedBox(width: AppTheme.spaceXs),
-                        const Icon(
-                          Icons.check_circle,
-                          color: AppColors.claudeOrange,
-                          size: 18,
-                        ),
-                      ],
+                    ),
+                    if (isSelected) ...[
+                      const SizedBox(width: AppTheme.spaceXs),
+                      const Icon(
+                        Icons.check_circle,
+                        color: AppColors.claudeOrange,
+                        size: 18,
+                      ),
                     ],
-                  ),
-                  const SizedBox(height: AppTheme.spaceXs),
-                  Text(city.subtitle, style: AppTypography.bodyMd),
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spaceXs),
+                Text(city.subtitle, style: AppTypography.bodyMd),
+              ],
             ),
-            const SizedBox(width: AppTheme.spaceMd),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppTheme.spaceMd,
-                vertical: AppTheme.spaceXs,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.claudeOrangeTint,
-                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-              ),
-              child: Text(
-                city.timezone,
-                style: AppTypography.labelMd
-                    .copyWith(color: AppColors.primary)
-                    .tabular,
-              ),
+          ),
+          const SizedBox(width: AppTheme.spaceMd),
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppTheme.spaceMd,
+              vertical: AppTheme.spaceXs,
             ),
-          ],
-        ),
+            decoration: BoxDecoration(
+              color: AppColors.claudeOrangeTint,
+              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+            ),
+            child: Text(
+              city.timezone,
+              style: AppTypography.labelMd
+                  .copyWith(color: AppColors.primary)
+                  .tabular,
+            ),
+          ),
+        ],
       ),
     );
   }
