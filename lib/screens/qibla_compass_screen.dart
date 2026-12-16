@@ -264,7 +264,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppTheme.spaceXs),
+        const SizedBox(height: AppTheme.spaceXl),
 
         // Main Degree Readout (295° BL)
         Text(

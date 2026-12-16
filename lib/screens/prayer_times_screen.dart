@@ -163,11 +163,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   children: [
                     // Title & Date Row
                     _buildDateHeader(),
-                    const SizedBox(height: AppTheme.spaceXl),
+                    const SizedBox(height: AppTheme.spaceMd),
 
                     // Hero Next Prayer Countdown Card (Style tetap sesuai kustomisasi)
                     _buildCountdownCard(),
-                    const SizedBox(height: AppTheme.spaceXl),
+                    const SizedBox(height: AppTheme.space2xl),
 
                     // 5 Daily Prayers Section (Mengisi sisa tinggi layar)
                     Expanded(child: _buildPrayerListSection()),
