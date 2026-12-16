@@ -1,3 +1,4 @@
+// lib/widgets/bottom_nav.dart
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
@@ -62,7 +63,7 @@ class BottomNav extends StatelessWidget {
   }
 }
 
-class _NavTabItem extends StatelessWidget {
+class _NavTabItem extends StatefulWidget {
   final IconData icon;
   final IconData outlinedIcon;
   final String label;
@@ -78,32 +79,57 @@ class _NavTabItem extends StatelessWidget {
   });
 
   @override
+  State<_NavTabItem> createState() => _NavTabItemState();
+}
+
+class _NavTabItemState extends State<_NavTabItem> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? icon : outlinedIcon,
-              color: isSelected
-                  ? AppColors.claudeOrange
-                  : AppColors.onSurfaceVariant,
-              size: 24,
+    return Listener(
+      onPointerDown: (_) => setState(() => _isPressed = true),
+      onPointerUp: (_) => setState(() => _isPressed = false),
+      onPointerCancel: (_) => setState(() => _isPressed = false),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeInOut,
+        child: InkWell(
+          onTap: widget.onTap,
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppTheme.spaceXs),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  switchInCurve: Curves.easeInOut,
+                  switchOutCurve: Curves.easeInOut,
+                  child: Icon(
+                    widget.isSelected ? widget.icon : widget.outlinedIcon,
+                    key: ValueKey(widget.isSelected),
+                    color: widget.isSelected
+                        ? AppColors.claudeOrange
+                        : AppColors.onSurfaceVariant,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceXs),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeInOut,
+                  style: AppTypography.labelMd.copyWith(
+                    color: widget.isSelected
+                        ? AppColors.primary
+                        : AppColors.onSurfaceVariant,
+                  ),
+                  child: Text(widget.label),
+                ),
+              ],
             ),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              label,
-              style: AppTypography.labelMd.copyWith(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.onSurfaceVariant,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

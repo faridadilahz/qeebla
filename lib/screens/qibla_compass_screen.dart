@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
 import '../widgets/bottom_nav.dart';
 import 'city_search_screen.dart';
+import '../widgets/tactile_button.dart';
 
 class QeeblaCompassScreen extends StatefulWidget {
   final String cityName;
