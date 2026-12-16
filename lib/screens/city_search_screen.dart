@@ -214,31 +214,48 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         AppTheme.spaceXl,
         AppTheme.spaceMd,
       ),
-      child: Row(
-        children: [
-          InkWell(
-            onTap: () => Navigator.of(context).maybePop(),
-            borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLowest,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.outlineVariant.withValues(alpha: 0.5),
+      child: SizedBox(
+        height: 40, // Sesuaikan tinggi dengan ukuran tombol
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Tombol kembali di sisi kiri
+            Align(
+              alignment: Alignment.centerLeft,
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainerLowest,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_back,
+                    color: AppColors.onSurface,
+                    size: 20,
+                  ),
                 ),
               ),
-              child: const Icon(
-                Icons.arrow_back,
-                color: AppColors.onSurface,
-                size: 20,
+            ),
+            // Teks judul tepat di tengah layar
+            Padding(
+              // Beri padding kiri-kanan agar teks tidak menabrak tombol jika judul panjang
+              padding: const EdgeInsets.symmetric(horizontal: 48),
+              child: Text(
+                'Pilih Wilayah',
+                style: AppTypography.headlineMd,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-          const SizedBox(width: AppTheme.spaceMd),
-          Text('Pilih Wilayah', style: AppTypography.headlineMd),
-        ],
+          ],
+        ),
       ),
     );
   }

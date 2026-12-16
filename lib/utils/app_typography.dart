@@ -51,7 +51,7 @@ class AppTypography {
   static const TextStyle headlineMd = TextStyle(
     fontFamily: _fontGeist,
     fontSize: 20,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w700,
     height: 28 / 20,
     letterSpacing: -0.15,
     color: AppColors.onSurface,
