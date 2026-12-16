@@ -1,5 +1,6 @@
 // lib/screens/city_search_screen.dart
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
@@ -118,8 +119,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         _filteredCities = List.of(widget.cities);
       } else {
         _filteredCities = widget.cities.where((city) {
-          final haystack =
-              '${city.name} ${city.province} ${city.timezone}'.toLowerCase();
+          final haystack = '${city.name} ${city.province} ${city.timezone}'
+              .toLowerCase();
           return haystack.contains(query);
         }).toList();
       }
@@ -181,7 +182,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                   else
                     ...List.generate(_filteredCities.length, (index) {
                       final city = _filteredCities[index];
-                      final isSelected = city.name.toLowerCase() ==
+                      final isSelected =
+                          city.name.toLowerCase() ==
                           widget.selectedCityName.toLowerCase();
 
                       return Padding(
@@ -207,6 +209,10 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) {
+    // Variabel ukuran agar konsisten antara radius InkWell dan Container
+    const double buttonRadius =
+        12.0; // Ubah angka ini (misal 8, 12, atau 14) sesuai selera
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppTheme.spaceXl,
@@ -215,7 +221,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         AppTheme.spaceMd,
       ),
       child: SizedBox(
-        height: 40, // Sesuaikan tinggi dengan ukuran tombol
+        height: 48, // Sedikit diperbesar agar proporsional dengan ikon yang lebih besar
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -224,13 +230,15 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               alignment: Alignment.centerLeft,
               child: InkWell(
                 onTap: () => Navigator.of(context).maybePop(),
-                borderRadius: BorderRadius.circular(AppTheme.radiusFull),
+                // 1. Sesuaikan radius efek klik agar mengikuti bentuk kotak membulat
+                borderRadius: BorderRadius.circular(buttonRadius),
                 child: Container(
-                  width: 40,
-                  height: 40,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainerLowest,
-                    shape: BoxShape.circle,
+                    // 2. Hapus `shape: BoxShape.circle`, ganti dengan `borderRadius`
+                    borderRadius: BorderRadius.circular(buttonRadius),
                     border: Border.all(
                       color: AppColors.outlineVariant.withValues(alpha: 0.5),
                     ),
@@ -238,15 +246,15 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                   child: const Icon(
                     Icons.arrow_back,
                     color: AppColors.onSurface,
-                    size: 20,
+                    // 3. Perbesar ukuran ikon (misal dari 24 menjadi 26 atau 28)
+                    size: 28,
                   ),
                 ),
               ),
             ),
             // Teks judul tepat di tengah layar
             Padding(
-              // Beri padding kiri-kanan agar teks tidak menabrak tombol jika judul panjang
-              padding: const EdgeInsets.symmetric(horizontal: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 52),
               child: Text(
                 'Pilih Wilayah',
                 style: AppTypography.headlineMd,
@@ -353,18 +361,11 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                     ),
                   ),
                   const SizedBox(height: AppTheme.spaceXs),
-                  Text(
-                    'Deteksi otomatis via GPS',
-                    style: AppTypography.bodyMd,
-                  ),
+                  Text('Deteksi otomatis via GPS', style: AppTypography.bodyMd),
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right,
-              color: AppColors.primary,
-              size: 22,
-            ),
+            const Icon(Icons.chevron_right, color: AppColors.primary, size: 22),
           ],
         ),
       ),
@@ -430,10 +431,7 @@ class _CityCardTile extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppTheme.spaceXs),
-                  Text(
-                    city.subtitle,
-                    style: AppTypography.bodyMd,
-                  ),
+                  Text(city.subtitle, style: AppTypography.bodyMd),
                 ],
               ),
             ),
