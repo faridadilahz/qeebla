@@ -104,6 +104,26 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _prayerList = List.of(widget.prayers);
   }
 
+  @override
+    void didUpdateWidget(covariant PrayerTimesScreen oldWidget) {
+      super.didUpdateWidget(oldWidget);
+      if (oldWidget.prayers != widget.prayers) {
+        _prayerList = List.generate(widget.prayers.length, (i) {
+          final updated = widget.prayers[i];
+          final wasEnabled = i < _prayerList.length
+              ? _prayerList[i].isNotificationEnabled
+              : updated.isNotificationEnabled;
+          return PrayerItem(
+            name: updated.name,
+            time: updated.time,
+            icon: updated.icon,
+            status: updated.status,
+            isNotificationEnabled: wasEnabled,
+          );
+        });
+      }
+    }
+
   void _toggleNotification(int index) {
     final item = _prayerList[index];
     if (item.status == PrayerStatus.passed) return;
