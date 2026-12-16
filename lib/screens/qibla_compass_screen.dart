@@ -17,6 +17,7 @@ class QeeblaCompassScreen extends StatefulWidget {
   final double compassHeading; // Arah hadap HP dari sensor kompas (0 - 360)
   final double distanceKm; // Jarak ke Masjidil Haram dalam km
   final bool isSensorCalibrated;
+  final bool showHeader;
   final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
   final VoidCallback? onLocationCardTap;
@@ -29,6 +30,7 @@ class QeeblaCompassScreen extends StatefulWidget {
     this.compassHeading = 0.0,
     this.distanceKm = 7922,
     this.isSensorCalibrated = true,
+    this.showHeader = true,
     this.showBottomNav = true,
     this.onTabSelected,
     this.onLocationCardTap,
@@ -80,7 +82,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
         child: Column(
           children: [
             // 1. SHARED APP HEADER
-            _buildHeader(),
+            if (widget.showHeader) _buildHeader(),
 
             // 2. MAIN COMPASS CONTENT
             Expanded(

@@ -37,6 +37,7 @@ class PrayerTimesScreen extends StatefulWidget {
   final String countdownText;
   final String remainingShortText;
   final List<PrayerItem> prayers;
+  final bool showHeader;
   final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
 
@@ -52,6 +53,7 @@ class PrayerTimesScreen extends StatefulWidget {
     this.countdownText = '01:42:18',
     this.remainingShortText = '1j 42m lagi',
     this.prayers = _defaultPrayers,
+    this.showHeader = true,
     this.showBottomNav = true,
     this.onTabSelected,
   });
@@ -125,7 +127,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         child: Column(
           children: [
             // 1. SHARED APP HEADER
-            _buildHeader(),
+            if (widget.showHeader) _buildHeader(),
 
             // 2. MAIN PRAYER TIMES CONTENT (RESPONSIVE FULL HEIGHT)
             Expanded(
