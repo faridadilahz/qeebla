@@ -114,7 +114,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
     super.initState();
     _filteredCities = List.of(widget.cities);
     _pendingCity = widget.cities.firstWhere(
-      (city) => city.name.toLowerCase() == widget.selectedCityName.toLowerCase(),
+      (city) =>
+          city.name.toLowerCase() == widget.selectedCityName.toLowerCase(),
       orElse: () => widget.cities.first,
     );
     _searchController.addListener(_onSearchChanged);
@@ -150,10 +151,21 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         bottom: false,
         child: Column(
           children: [
-            // 1. TOP APP BAR (TIDAK DIUBAH)
+            // 1. FIXED TOP APP BAR
             _buildTopBar(context),
 
-            // 2. MAIN CONTENT
+            // 2. FIXED SEARCH BAR
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppTheme.spaceXl,
+                AppTheme.spaceXs,
+                AppTheme.spaceXl,
+                AppTheme.spaceMd,
+              ),
+              child: _buildSearchBar(),
+            ),
+
+            // 3. SCROLLABLE CONTENT
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -163,10 +175,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                   AppTheme.space2xl,
                 ),
                 children: [
-                  // Search Input Bar
-                  _buildSearchBar(),
-                  const SizedBox(height: AppTheme.spaceLg),
-
                   // Current Location Action Card (GPS)
                   GpsActionCard(
                     onPressed: () {
@@ -227,7 +235,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               ),
             ),
 
-            // 3. STICKY BOTTOM CONFIRMATION BAR
+            // 4. STICKY BOTTOM CONFIRMATION BAR
             CityConfirmationBar(
               selectedCityName: _pendingCity.name,
               timezone: _pendingCity.timezone,
@@ -312,10 +320,17 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
           horizontal: AppTheme.spaceLg,
           vertical: AppTheme.spaceMd,
         ),
-        prefixIcon: const Icon(
-          Icons.search,
-          color: AppColors.onSurfaceVariant,
-          size: 20,
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+        prefixIcon: const Padding(
+          padding: EdgeInsets.only(
+            left: AppTheme.spaceLg, // jarak dari tepi kiri box
+            right: AppTheme.spaceXs, // jarak ikon ke placeholder (bisa dikecilin lagi jadi 6)
+          ),
+          child: Icon(
+            Icons.search,
+            color: AppColors.onSurfaceVariant,
+            size: 20,
+          ),
         ),
         suffixIcon: _searchController.text.isNotEmpty
             ? IconButton(
@@ -327,14 +342,14 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                 onPressed: () => _searchController.clear(),
               )
             : null,
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
           borderSide: BorderSide(
             color: AppColors.outlineVariant.withValues(alpha: 0.6),
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          borderRadius: BorderRadius.circular(AppTheme.radiusFull),
           borderSide: const BorderSide(
             color: AppColors.claudeOrange,
             width: 1.5,
