@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
-import '../widgets/tactile_button.dart';
+import '../widgets/city_search_bottom_sticky_cta.dart';
+import '../widgets/city_cards.dart';
 
 class CityRegion {
   final String name;
@@ -167,7 +168,15 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                   const SizedBox(height: AppTheme.spaceLg),
 
                   // Current Location Action Card (GPS)
-                  _buildGpsActionCard(context),
+                  GpsActionCard(
+                    onPressed: () {
+                      if (widget.onUseCurrentLocation != null) {
+                        widget.onUseCurrentLocation!();
+                      } else {
+                        Navigator.of(context).pop('USE_GPS');
+                      }
+                    },
+                  ),
                   const SizedBox(height: AppTheme.spaceLg),
 
                   // Section Header
@@ -207,12 +216,10 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                               ? 0
                               : AppTheme.spaceSm,
                         ),
-                        child: _CityCardTile(
+                        child: CityCardTile(
                           city: city,
                           isSelected: isSelected,
-                          onTap: () {
-                            setState(() => _pendingCity = city);
-                          },
+                          onTap: () => setState(() => _pendingCity = city),
                         ),
                       );
                     }),
@@ -221,7 +228,11 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             ),
 
             // 3. STICKY BOTTOM CONFIRMATION BAR
-            _buildBottomConfirmationBar(context),
+            CityConfirmationBar(
+              selectedCityName: _pendingCity.name,
+              timezone: _pendingCity.timezone,
+              onApply: () => Navigator.of(context).pop(_pendingCity),
+            ),
           ],
         ),
       ),
@@ -329,236 +340,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             width: 1.5,
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildGpsActionCard(BuildContext context) {
-    return TactileElevatedButton(
-      onPressed: () {
-        if (widget.onUseCurrentLocation != null) {
-          widget.onUseCurrentLocation!();
-        } else {
-          Navigator.of(context).pop('USE_GPS');
-        }
-      },
-      style: ElevatedButton.styleFrom(
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: const EdgeInsets.all(AppTheme.spaceLg),
-        backgroundColor: AppColors.claudeOrangeTint,
-        foregroundColor: AppColors.claudeOrange,
-        elevation: 1,
-        shadowColor: AppColors.claudeOrange.withValues(alpha: 0.2),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          side: const BorderSide(color: AppColors.claudeOrange),
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLowest,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppColors.claudeOrange.withValues(alpha: 0.3),
-              ),
-            ),
-            child: const Icon(
-              Icons.my_location,
-              color: AppColors.claudeOrange,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppTheme.spaceMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Gunakan Lokasi Saat Ini',
-                  style: AppTypography.titleMd.copyWith(
-                    color: AppColors.onClaudeOrange,
-                  ),
-                ),
-                const SizedBox(height: AppTheme.spaceXs),
-                Text('Deteksi otomatis via GPS', style: AppTypography.bodyMd),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right, color: AppColors.primary, size: 22),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomConfirmationBar(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLowest,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.outlineVariant.withValues(alpha: 0.4),
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF390B00).withValues(alpha: 0.08),
-            blurRadius: 24,
-            spreadRadius: -8,
-            offset: const Offset(0, -8),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppTheme.spaceXl,
-            AppTheme.spaceMd,
-            AppTheme.spaceXl,
-            AppTheme.space2xl,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Wilayah dipilih:', style: AppTypography.bodyMd),
-                  const SizedBox(width: AppTheme.spaceSm),
-                  Flexible(
-                    child: Text(
-                      '${_pendingCity.name} · ${_pendingCity.timezone}',
-                      style: AppTypography.titleMd
-                          .copyWith(color: AppColors.onSurface)
-                          .tabular,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppTheme.spaceMd),
-              SizedBox(
-                width: double.infinity,
-                child: TactileElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(_pendingCity),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 52),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppTheme.spaceLg,
-                    ),
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    ),
-                  ),
-                  child: Text(
-                    'Terapkan',
-                    style: AppTypography.titleMd.copyWith(color: Colors.white),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CityCardTile extends StatelessWidget {
-  final CityRegion city;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _CityCardTile({
-    required this.city,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TactileElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppTheme.spaceLg,
-          vertical: AppTheme.spaceMd,
-        ),
-        backgroundColor: AppColors.surfaceContainerLowest,
-        foregroundColor: AppColors.claudeOrange,
-        elevation: isSelected ? 2 : 1,
-        shadowColor: Colors.black.withValues(alpha: 0.1),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-          side: BorderSide(
-            color: isSelected
-                ? AppColors.claudeOrange
-                : AppColors.outlineVariant.withValues(alpha: 0.5),
-            width: isSelected ? 2.0 : 1.0,
-          ),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        city.name,
-                        style: AppTypography.titleMd,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (isSelected) ...[
-                      const SizedBox(width: AppTheme.spaceXs),
-                      const Icon(
-                        Icons.check_circle,
-                        color: AppColors.claudeOrange,
-                        size: 18,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: AppTheme.spaceXs),
-                Text(city.subtitle, style: AppTypography.bodyMd),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppTheme.spaceMd),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppTheme.spaceMd,
-              vertical: AppTheme.spaceXs,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.claudeOrangeTint,
-              borderRadius: BorderRadius.circular(AppTheme.radiusFull),
-            ),
-            child: Text(
-              city.timezone,
-              style: AppTypography.labelMd
-                  .copyWith(color: AppColors.primary)
-                  .tabular,
-            ),
-          ),
-        ],
       ),
     );
   }
