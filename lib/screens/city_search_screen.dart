@@ -50,6 +50,14 @@ class CitySearchScreen extends StatefulWidget {
       longitude: 106.8341,
     ),
     CityRegion(
+      name: 'Kota Bogor',
+      province: 'Jawa Barat',
+      timezone: 'WIB',
+      utcOffset: 'UTC+7',
+      latitude: -6.5971,
+      longitude: 106.8060,
+    ),
+    CityRegion(
       name: 'Kota Bandung',
       province: 'Jawa Barat',
       timezone: 'WIB',
@@ -98,11 +106,16 @@ class CitySearchScreen extends StatefulWidget {
 class _CitySearchScreenState extends State<CitySearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   late List<CityRegion> _filteredCities;
+  late CityRegion _pendingCity;
 
   @override
   void initState() {
     super.initState();
     _filteredCities = List.of(widget.cities);
+    _pendingCity = widget.cities.firstWhere(
+      (city) => city.name.toLowerCase() == widget.selectedCityName.toLowerCase(),
+      orElse: () => widget.cities.first,
+    );
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -133,9 +146,10 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            // 1. TOP APP BAR
+            // 1. TOP APP BAR (TIDAK DIUBAH)
             _buildTopBar(context),
 
             // 2. MAIN CONTENT
@@ -185,7 +199,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                       final city = _filteredCities[index];
                       final isSelected =
                           city.name.toLowerCase() ==
-                          widget.selectedCityName.toLowerCase();
+                          _pendingCity.name.toLowerCase();
 
                       return Padding(
                         padding: EdgeInsets.only(
@@ -196,13 +210,18 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                         child: _CityCardTile(
                           city: city,
                           isSelected: isSelected,
-                          onTap: () => Navigator.of(context).pop(city),
+                          onTap: () {
+                            setState(() => _pendingCity = city);
+                          },
                         ),
                       );
                     }),
                 ],
               ),
             ),
+
+            // 3. STICKY BOTTOM CONFIRMATION BAR
+            _buildBottomConfirmationBar(context),
           ],
         ),
       ),
@@ -315,7 +334,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   }
 
   Widget _buildGpsActionCard(BuildContext context) {
-    return ElevatedButton(
+    return TactileElevatedButton(
       onPressed: () {
         if (widget.onUseCurrentLocation != null) {
           widget.onUseCurrentLocation!();
@@ -375,6 +394,84 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
       ),
     );
   }
+
+  Widget _buildBottomConfirmationBar(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLowest,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.outlineVariant.withValues(alpha: 0.4),
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF390B00).withValues(alpha: 0.08),
+            blurRadius: 24,
+            spreadRadius: -8,
+            offset: const Offset(0, -8),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTheme.spaceXl,
+            AppTheme.spaceMd,
+            AppTheme.spaceXl,
+            AppTheme.space2xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Wilayah dipilih:', style: AppTypography.bodyMd),
+                  const SizedBox(width: AppTheme.spaceSm),
+                  Flexible(
+                    child: Text(
+                      '${_pendingCity.name} · ${_pendingCity.timezone}',
+                      style: AppTypography.titleMd
+                          .copyWith(color: AppColors.onSurface)
+                          .tabular,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTheme.spaceMd),
+              SizedBox(
+                width: double.infinity,
+                child: TactileElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(_pendingCity),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 52),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppTheme.spaceLg,
+                    ),
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    ),
+                  ),
+                  child: Text(
+                    'Terapkan',
+                    style: AppTypography.titleMd.copyWith(color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _CityCardTile extends StatelessWidget {
@@ -390,7 +487,7 @@ class _CityCardTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return TactileElevatedButton(
       onPressed: onTap,
       style: ElevatedButton.styleFrom(
         minimumSize: Size.zero,
