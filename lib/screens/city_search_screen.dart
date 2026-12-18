@@ -412,11 +412,10 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             ),
             CityConfirmationBar(
               selectedCityName: _pendingCity?.name ?? 'Belum dipilih',
-              timezone: _pendingCity?.timezone ?? '-',
-              onApply: () {
-                if (_pendingCity == null) return;
-                Navigator.of(context).pop(_pendingCity);
-              },
+              timezone: _pendingCity?.timezone ?? '',
+              onApply: _pendingCity == null
+                  ? null
+                  : () => Navigator.of(context).pop(_pendingCity),
             ),
           ],
         ),

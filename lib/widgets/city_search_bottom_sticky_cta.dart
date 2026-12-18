@@ -9,7 +9,7 @@ import 'tactile_button.dart';
 class CityConfirmationBar extends StatelessWidget {
   final String selectedCityName;
   final String timezone;
-  final VoidCallback onApply;
+  final VoidCallback? onApply;
 
   const CityConfirmationBar({
     super.key,
@@ -20,6 +20,11 @@ class CityConfirmationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool hasSelection = onApply != null;
+    final String displayLocation = (timezone.isEmpty || timezone == '-')
+        ? selectedCityName
+        : '$selectedCityName · $timezone';
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -57,9 +62,13 @@ class CityConfirmationBar extends StatelessWidget {
                   const SizedBox(width: AppTheme.spaceSm),
                   Flexible(
                     child: Text(
-                      '$selectedCityName · $timezone',
+                      displayLocation,
                       style: AppTypography.titleMd
-                          .copyWith(color: AppColors.onSurface)
+                          .copyWith(
+                            color: hasSelection
+                                ? AppColors.onSurface
+                                : AppColors.onSurfaceVariant,
+                          )
                           .tabular,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -69,24 +78,31 @@ class CityConfirmationBar extends StatelessWidget {
               const SizedBox(height: AppTheme.spaceMd),
               SizedBox(
                 width: double.infinity,
-                child: TactileElevatedButton(
-                  onPressed: onApply,
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 52),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppTheme.spaceLg,
+                child: IgnorePointer(
+                  ignoring: !hasSelection,
+                  child: TactileElevatedButton(
+                    onPressed: onApply ?? () {},
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 52),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppTheme.spaceLg,
+                      ),
+                      backgroundColor: hasSelection
+                          ? AppColors.claudeOrange
+                          : AppColors.claudeOrange.withValues(alpha: 0.4),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                      ),
                     ),
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                    child: Text(
+                      'Terapkan',
+                      style: AppTypography.titleMd.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    'Terapkan',
-                    style: AppTypography.titleMd.copyWith(color: Colors.white),
                   ),
                 ),
               ),
