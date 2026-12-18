@@ -270,7 +270,7 @@ class _QeeblaCompassScreenState extends State<QeeblaCompassScreen> {
         Text(
           headlineText,
           style: AppTypography.displayLgMobile
-              .copyWith(color: AppColors.primary)
+              .copyWith(color: AppColors.claudeOrange)
               .tabular,
         ),
         const SizedBox(height: AppTheme.spaceXs),
