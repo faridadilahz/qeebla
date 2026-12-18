@@ -10,6 +10,12 @@ import 'city_search_screen.dart';
 import 'prayer_times_screen.dart';
 import 'qibla_compass_screen.dart';
 
+import 'package:geolocator/geolocator.dart';
+
+import '../services/location_service.dart';
+import '../utils/app_theme.dart';
+import '../utils/app_typography.dart';
+
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 
@@ -40,6 +46,96 @@ class _MainShellScreenState extends State<MainShellScreen> {
         _recalculateSchedule();
       });
     });
+
+    // Cek & minta izin lokasi setelah frame pertama selesai dirender
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initLocationFlow();
+    });
+  }
+
+  Future<void> _initLocationFlow() async {
+    final permission = await Geolocator.checkPermission();
+
+    // Kalau sebelumnya sudah diizinkan, langsung ambil lokasi otomatis tanpa dialog
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
+      await _fetchAndApplyGps();
+      return;
+    }
+
+    // Kalau belum pernah diizinkan, tampilkan dialog custom
+    if (permission == LocationPermission.denied && mounted) {
+      _showLocationPermissionDialog();
+    }
+  }
+
+  Future<void> _fetchAndApplyGps() async {
+    try {
+      final gpsCity = await LocationService.getCurrentCityRegion();
+      if (!mounted) return;
+      setState(() {
+        _selectedCity = gpsCity;
+        _recalculateSchedule();
+      });
+    } catch (e) {
+      // Jika GPS mati atau ditolak di pop-up sistem, biarkan user pilih manual
+      debugPrint('Info GPS awal: $e');
+    }
+  }
+
+  void _showLocationPermissionDialog() {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusLg),
+          ),
+          title: Text('Aktifkan Lokasi?', style: AppTypography.headlineMd),
+          content: Text(
+            'Qeebla membutuhkan akses lokasi untuk menghitung arah kiblat dan jadwal sholat secara akurat sesuai posisimu.',
+            style: AppTypography.bodyMd,
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(
+            AppTheme.spaceLg,
+            0,
+            AppTheme.spaceLg,
+            AppTheme.spaceLg,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                'Nanti',
+                style: AppTypography.titleMd.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                await _fetchAndApplyGps();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.claudeOrange,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+              ),
+              child: Text(
+                'Izinkan',
+                style: AppTypography.titleMd.copyWith(color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
