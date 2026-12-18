@@ -76,34 +76,22 @@ class CityConfirmationBar extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppTheme.spaceMd),
-              SizedBox(
-                width: double.infinity,
-                child: IgnorePointer(
-                  ignoring: !hasSelection,
-                  child: TactileElevatedButton(
-                    onPressed: onApply ?? () {},
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 52),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppTheme.spaceLg,
-                      ),
-                      backgroundColor: hasSelection
-                          ? AppColors.claudeOrange
-                          : AppColors.claudeOrange.withValues(alpha: 0.4),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      ),
-                    ),
-                    child: Text(
-                      'Terapkan',
-                      style: AppTypography.titleMd.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
+              ElevatedButton(
+                onPressed: hasSelection ? (onApply ?? () {}) : null,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppTheme.spaceLg,
                   ),
+                  backgroundColor: AppColors.claudeOrange,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: AppColors.claudeOrange.withValues(alpha: 0.4),
+                  elevation: 0,
+                  shadowColor: Colors.transparent,
+                ),
+                child: Text(
+                  'Terapkan',
+                  style: AppTypography.titleMd.copyWith(color: Colors.white),
                 ),
               ),
             ],
