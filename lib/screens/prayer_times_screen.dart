@@ -306,7 +306,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ),
       child: Column(
         children: [
-          // Header: Berikutnya · Ashar | 15:14 WIB
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
