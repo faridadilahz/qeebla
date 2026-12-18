@@ -1,6 +1,6 @@
 // lib/screens/city_search_screen.dart
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
@@ -106,18 +106,62 @@ class CitySearchScreen extends StatefulWidget {
 
 class _CitySearchScreenState extends State<CitySearchScreen> {
   final TextEditingController _searchController = TextEditingController();
+  late List<CityRegion> _allCities;
   late List<CityRegion> _filteredCities;
   late CityRegion _pendingCity;
+
+  static const Map<String, String> _provinceByCode = {
+    '11': 'Aceh',
+    '12': 'Sumatera Utara',
+    '13': 'Sumatera Barat',
+    '14': 'Riau',
+    '15': 'Jambi',
+    '16': 'Sumatera Selatan',
+    '17': 'Bengkulu',
+    '18': 'Lampung',
+    '19': 'Kepulauan Bangka Belitung',
+    '21': 'Kepulauan Riau',
+    '31': 'DKI Jakarta',
+    '32': 'Jawa Barat',
+    '33': 'Jawa Tengah',
+    '34': 'DI Yogyakarta',
+    '35': 'Jawa Timur',
+    '36': 'Banten',
+    '51': 'Bali',
+    '52': 'Nusa Tenggara Barat',
+    '53': 'Nusa Tenggara Timur',
+    '61': 'Kalimantan Barat',
+    '62': 'Kalimantan Tengah',
+    '63': 'Kalimantan Selatan',
+    '64': 'Kalimantan Timur',
+    '65': 'Kalimantan Utara',
+    '71': 'Sulawesi Utara',
+    '72': 'Sulawesi Tengah',
+    '73': 'Sulawesi Selatan',
+    '74': 'Sulawesi Tenggara',
+    '75': 'Gorontalo',
+    '76': 'Sulawesi Barat',
+    '81': 'Maluku',
+    '82': 'Maluku Utara',
+    '91': 'Papua',
+    '92': 'Papua Barat',
+    '93': 'Papua Selatan',
+    '94': 'Papua Tengah',
+    '95': 'Papua Pegunungan',
+    '96': 'Papua Barat Daya',
+  };
 
   @override
   void initState() {
     super.initState();
-    _filteredCities = List.of(widget.cities);
-    _pendingCity = widget.cities.firstWhere(
+    _allCities = _sortCities(List.of(widget.cities), '');
+    _filteredCities = List.of(_allCities);
+    _pendingCity = _allCities.firstWhere(
       (city) =>
           city.name.toLowerCase() == widget.selectedCityName.toLowerCase(),
-      orElse: () => widget.cities.first,
+      orElse: () => _allCities.first,
     );
+    _loadCitiesFromCsv();
     _searchController.addListener(_onSearchChanged);
   }
 
@@ -128,19 +172,148 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    final query = _searchController.text.trim().toLowerCase();
-    setState(() {
-      if (query.isEmpty) {
-        _filteredCities = List.of(widget.cities);
-      } else {
-        _filteredCities = widget.cities.where((city) {
-          final haystack = '${city.name} ${city.province} ${city.timezone}'
-              .toLowerCase();
-          return haystack.contains(query);
-        }).toList();
+  Future<void> _loadCitiesFromCsv() async {
+    try {
+      final rawCsv = await rootBundle.loadString('assets/data/regencies.csv');
+      final lines = rawCsv
+          .split(RegExp(r'\r?\n'))
+          .map((l) => l.trim())
+          .where((l) => l.isNotEmpty)
+          .toList();
+
+      final parsed = <CityRegion>[];
+      for (var i = 0; i < lines.length; i++) {
+        final cols = lines[i]
+            .split(',')
+            .map((c) => c.trim().replaceAll('"', ''))
+            .toList();
+        if (cols.length < 2) continue;
+
+        // Skip baris header CSV
+        final firstColLower = cols[0].toLowerCase();
+        if (i == 0 && (firstColLower == 'id' || firstColLower == 'name')) {
+          continue;
+        }
+
+        String rawName;
+        String province;
+
+        if (cols.length >= 3) {
+          // Format umum: id,province_id,name
+          final provCode = cols[1].split('.').first.padLeft(2, '0');
+          province = _provinceByCode[provCode] ?? _toTitleCase(cols[1]);
+          rawName = cols[2];
+        } else {
+          // Format 2 kolom: name,province
+          rawName = cols[0];
+          province = _toTitleCase(cols[1]);
+        }
+
+        final name = _toTitleCase(rawName);
+        final tz = _resolveTimezone(province);
+
+        parsed.add(
+          CityRegion(
+            name: name,
+            province: province,
+            timezone: tz.$1,
+            utcOffset: tz.$2,
+            latitude: -6.1862,
+            longitude: 106.8341,
+          ),
+        );
       }
+
+      if (parsed.isEmpty || !mounted) return;
+
+      final sorted = _sortCities(parsed, _searchController.text);
+      setState(() {
+        _allCities = sorted;
+        _filteredCities = _filterAndSort(_searchController.text);
+        _pendingCity = _allCities.firstWhere(
+          (city) =>
+              city.name.toLowerCase() == _pendingCity.name.toLowerCase(),
+          orElse: () => _allCities.first,
+        );
+      });
+    } catch (e) {
+      debugPrint('Gagal memuat regencies.csv: $e');
+    }
+  }
+
+  void _onSearchChanged() {
+    setState(() {
+      _filteredCities = _filterAndSort(_searchController.text);
     });
+  }
+
+  List<CityRegion> _filterAndSort(String rawQuery) {
+    final query = rawQuery.trim().toLowerCase();
+    if (query.isEmpty) {
+      return _sortCities(List.of(_allCities), '');
+    }
+
+    final matched = _allCities.where((city) {
+      final haystack = '${city.name} ${city.province} ${city.timezone}'
+          .toLowerCase();
+      return haystack.contains(query);
+    }).toList();
+
+    return _sortCities(matched, query);
+  }
+
+  List<CityRegion> _sortCities(List<CityRegion> list, String query) {
+    int typePriority(String name) {
+      final lower = name.toLowerCase();
+      if (lower.startsWith('kota ') || lower.startsWith('jakarta ')) return 0;
+      if (lower.startsWith('kabupaten ') || lower.startsWith('kab. ')) return 1;
+      return 2;
+    }
+
+    list.sort((a, b) {
+      if (query.isNotEmpty) {
+        final aStarts = a.name.toLowerCase().startsWith(query) ? 0 : 1;
+        final bStarts = b.name.toLowerCase().startsWith(query) ? 0 : 1;
+        if (aStarts != bStarts) return aStarts.compareTo(bStarts);
+      }
+
+      final pA = typePriority(a.name);
+      final pB = typePriority(b.name);
+      if (pA != pB) return pA.compareTo(pB);
+
+      return a.name.compareTo(b.name);
+    });
+    return list;
+  }
+
+  String _toTitleCase(String input) {
+    const acronyms = {'dki', 'di', 'ntb', 'ntt'};
+    return input
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .map((word) {
+          if (word.isEmpty) return word;
+          if (acronyms.contains(word)) return word.toUpperCase();
+          return word[0].toUpperCase() + word.substring(1);
+        })
+        .join(' ');
+  }
+
+  (String, String) _resolveTimezone(String province) {
+    final p = province.toLowerCase();
+    if (p.contains('maluku') || p.contains('papua')) {
+      return ('WIT', 'UTC+9');
+    }
+    if (p.contains('bali') ||
+        p.contains('nusa tenggara') ||
+        p.contains('sulawesi') ||
+        p.contains('gorontalo') ||
+        p.contains('kalimantan selatan') ||
+        p.contains('kalimantan timur') ||
+        p.contains('kalimantan utara')) {
+      return ('WITA', 'UTC+8');
+    }
+    return ('WIB', 'UTC+7');
   }
 
   @override
@@ -151,10 +324,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         bottom: false,
         child: Column(
           children: [
-            // 1. FIXED TOP APP BAR
             _buildTopBar(context),
-
-            // 2. FIXED SEARCH BAR
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppTheme.spaceXl,
@@ -164,8 +334,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               ),
               child: _buildSearchBar(),
             ),
-
-            // 3. SCROLLABLE CONTENT
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
@@ -175,7 +343,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                   AppTheme.space2xl,
                 ),
                 children: [
-                  // Current Location Action Card (GPS)
                   GpsActionCard(
                     onPressed: () {
                       if (widget.onUseCurrentLocation != null) {
@@ -186,8 +353,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                     },
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
-
-                  // Section Header
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppTheme.spaceXs,
@@ -198,8 +363,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                     ),
                   ),
                   const SizedBox(height: AppTheme.spaceMd),
-
-                  // City List or Empty State
                   if (_filteredCities.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -234,8 +397,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                 ],
               ),
             ),
-
-            // 4. STICKY BOTTOM CONFIRMATION BAR
             CityConfirmationBar(
               selectedCityName: _pendingCity.name,
               timezone: _pendingCity.timezone,
@@ -262,7 +423,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Tombol kembali dengan efek ElevatedButton
             Align(
               alignment: Alignment.centerLeft,
               child: ElevatedButton(
@@ -290,7 +450,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                 ),
               ),
             ),
-            // Teks judul tepat di tengah layar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 56),
               child: Text(
@@ -323,8 +482,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
         prefixIcon: const Padding(
           padding: EdgeInsets.only(
-            left: AppTheme.spaceLg, // jarak dari tepi kiri box
-            right: AppTheme.spaceXs, // jarak ikon ke placeholder (bisa dikecilin lagi jadi 6)
+            left: AppTheme.spaceLg,
+            right: AppTheme.spaceXs,
           ),
           child: Icon(
             Icons.search,
@@ -342,7 +501,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                 onPressed: () => _searchController.clear(),
               )
             : null,
-          enabledBorder: OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppTheme.radiusFull),
           borderSide: BorderSide(
             color: AppColors.outlineVariant.withValues(alpha: 0.6),
