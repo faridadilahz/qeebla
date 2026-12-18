@@ -1,4 +1,3 @@
-// lib/screens/main_shell_screen.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/prayer_calculator.dart';
@@ -21,8 +20,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Timer? _clockTimer;
 
   int _currentIndex = 0;
-  CityRegion _selectedCity = CitySearchScreen.defaultCities.first;
+  CityRegion? _selectedCity; // null saat pertama kali buka app
   late DailyPrayerSchedule _schedule;
+
+  CityRegion get _activeCityForCalc =>
+      _selectedCity ?? CitySearchScreen.defaultCities.first;
 
   @override
   void initState() {
@@ -30,7 +32,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
     _pageController = PageController(initialPage: _currentIndex);
     _recalculateSchedule();
 
-    // Update setiap 1 detik mengikuti jam perangkat
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
@@ -48,7 +49,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   void _recalculateSchedule() {
     _schedule = PrayerCalculator.calculateForNow(
-      city: _selectedCity,
+      city: _activeCityForCalc,
       deviceNow: DateTime.now(),
     );
   }
@@ -62,14 +63,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
-  String get _shortCityName {
-    return _selectedCity.name
+  String get _headerCityName {
+    final city = _selectedCity;
+    if (city == null) return 'Pilih Lokasi';
+    return city.name
         .replaceFirst(RegExp(r'^(Kota|Kabupaten)\s+'), '')
         .replaceFirst(RegExp(r'\s+(Pusat|Selatan|Utara|Barat|Timur)$'), '');
   }
 
   @override
   Widget build(BuildContext context) {
+    final activeCity = _activeCityForCalc;
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -78,9 +83,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
           children: [
             // 1. PINNED HEADER
             QeeblaAppHeader(
-              cityName: _shortCityName,
-              timezoneBadge: _selectedCity.timezone,
-              selectedFullCityName: _selectedCity.name,
+              cityName: _headerCityName,
+              timezoneBadge: _selectedCity?.timezone ?? '-',
+              selectedFullCityName: _selectedCity?.name ?? '',
               onCitySelected: (city) {
                 setState(() {
                   _selectedCity = city;
@@ -99,18 +104,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 },
                 children: [
                   QeeblaCompassScreen(
-                    cityName: _shortCityName,
-                    timezoneBadge: _selectedCity.timezone,
+                    cityName: _headerCityName,
+                    timezoneBadge: activeCity.timezone,
                     qiblaDirection: _schedule.qiblaDirection,
                     distanceKm: _schedule.distanceKm,
                     showHeader: false,
                     showBottomNav: false,
                   ),
                   PrayerTimesScreen(
-                    cityName: _shortCityName,
-                    subLocation: '${_selectedCity.name} · Kemenag RI',
-                    timezoneBadge: _selectedCity.timezone,
-                    utcOffsetLabel: _selectedCity.utcOffset,
+                    cityName: _headerCityName,
+                    subLocation: _selectedCity == null
+                        ? 'Pilih lokasi untuk jadwal akurat'
+                        : '${_selectedCity!.name} · Kemenag RI',
+                    timezoneBadge: activeCity.timezone,
+                    utcOffsetLabel: activeCity.utcOffset,
                     formattedDate: _schedule.formattedDate,
                     nextPrayerName: _schedule.nextPrayerName,
                     nextPrayerTime: _schedule.nextPrayerTime,

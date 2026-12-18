@@ -1,6 +1,7 @@
 // lib/screens/city_search_screen.dart
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
@@ -108,7 +109,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   final TextEditingController _searchController = TextEditingController();
   late List<CityRegion> _allCities;
   late List<CityRegion> _filteredCities;
-  late CityRegion _pendingCity;
+  CityRegion? _pendingCity;
 
   static const Map<String, String> _provinceByCode = {
     '11': 'Aceh',
@@ -155,12 +156,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   void initState() {
     super.initState();
     _allCities = _sortCities(List.of(widget.cities), '');
-    _filteredCities = List.of(_allCities);
-    _pendingCity = _allCities.firstWhere(
-      (city) =>
-          city.name.toLowerCase() == widget.selectedCityName.toLowerCase(),
-      orElse: () => _allCities.first,
-    );
+    _pendingCity = _findSelectedCity(_allCities, widget.selectedCityName);
+    _filteredCities = _filterAndSort('');
     _loadCitiesFromCsv();
     _searchController.addListener(_onSearchChanged);
   }
@@ -170,6 +167,20 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
     _searchController.removeListener(_onSearchChanged);
     _searchController.dispose();
     super.dispose();
+  }
+
+  CityRegion? _findSelectedCity(List<CityRegion> source, String targetName) {
+    final normalized = targetName.trim().toLowerCase();
+    if (normalized.isEmpty || normalized == 'pilih lokasi') {
+      return null;
+    }
+    for (final city in source) {
+      final cityLower = city.name.toLowerCase();
+      if (cityLower == normalized || cityLower == 'kota $normalized') {
+        return city;
+      }
+    }
+    return null;
   }
 
   Future<void> _loadCitiesFromCsv() async {
@@ -189,7 +200,6 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             .toList();
         if (cols.length < 2) continue;
 
-        // Skip baris header CSV
         final firstColLower = cols[0].toLowerCase();
         if (i == 0 && (firstColLower == 'id' || firstColLower == 'name')) {
           continue;
@@ -199,12 +209,10 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         String province;
 
         if (cols.length >= 3) {
-          // Format umum: id,province_id,name
           final provCode = cols[1].split('.').first.padLeft(2, '0');
           province = _provinceByCode[provCode] ?? _toTitleCase(cols[1]);
           rawName = cols[2];
         } else {
-          // Format 2 kolom: name,province
           rawName = cols[0];
           province = _toTitleCase(cols[1]);
         }
@@ -226,15 +234,11 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
 
       if (parsed.isEmpty || !mounted) return;
 
-      final sorted = _sortCities(parsed, _searchController.text);
+      final targetName = _pendingCity?.name ?? widget.selectedCityName;
       setState(() {
-        _allCities = sorted;
+        _allCities = _sortCities(parsed, '');
+        _pendingCity = _findSelectedCity(_allCities, targetName);
         _filteredCities = _filterAndSort(_searchController.text);
-        _pendingCity = _allCities.firstWhere(
-          (city) =>
-              city.name.toLowerCase() == _pendingCity.name.toLowerCase(),
-          orElse: () => _allCities.first,
-        );
       });
     } catch (e) {
       debugPrint('Gagal memuat regencies.csv: $e');
@@ -270,7 +274,15 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
       return 2;
     }
 
+    final pinnedName = query.isEmpty ? _pendingCity?.name.toLowerCase() : null;
+
     list.sort((a, b) {
+      if (pinnedName != null) {
+        final aPinned = a.name.toLowerCase() == pinnedName ? 0 : 1;
+        final bPinned = b.name.toLowerCase() == pinnedName ? 0 : 1;
+        if (aPinned != bPinned) return aPinned.compareTo(bPinned);
+      }
+
       if (query.isNotEmpty) {
         final aStarts = a.name.toLowerCase().startsWith(query) ? 0 : 1;
         final bStarts = b.name.toLowerCase().startsWith(query) ? 0 : 1;
@@ -378,8 +390,9 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                     ...List.generate(_filteredCities.length, (index) {
                       final city = _filteredCities[index];
                       final isSelected =
+                          _pendingCity != null &&
                           city.name.toLowerCase() ==
-                          _pendingCity.name.toLowerCase();
+                              _pendingCity!.name.toLowerCase();
 
                       return Padding(
                         padding: EdgeInsets.only(
@@ -398,9 +411,12 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               ),
             ),
             CityConfirmationBar(
-              selectedCityName: _pendingCity.name,
-              timezone: _pendingCity.timezone,
-              onApply: () => Navigator.of(context).pop(_pendingCity),
+              selectedCityName: _pendingCity?.name ?? 'Belum dipilih',
+              timezone: _pendingCity?.timezone ?? '-',
+              onApply: () {
+                if (_pendingCity == null) return;
+                Navigator.of(context).pop(_pendingCity);
+              },
             ),
           ],
         ),
