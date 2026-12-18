@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../services/prayer_calculator.dart';
 import '../utils/app_colors.dart';
 import '../widgets/bottom_nav.dart';
@@ -115,6 +117,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     cityName: _headerCityName,
                     subLocation: _selectedCity == null
                         ? 'Pilih lokasi untuk jadwal akurat'
+                        : _selectedCity!.name == 'Lokasi Saat Ini'
+                        ? 'GPS (${_selectedCity!.province}) · Kemenag RI'
                         : '${_selectedCity!.name} · Kemenag RI',
                     timezoneBadge: activeCity.timezone,
                     utcOffsetLabel: activeCity.utcOffset,

@@ -7,6 +7,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_typography.dart';
 import '../widgets/city_search_bottom_sticky_cta.dart';
 import '../widgets/city_cards.dart';
+import '../services/location_service.dart';
 
 class CityRegion {
   final String name;
@@ -110,6 +111,30 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
   late List<CityRegion> _allCities;
   late List<CityRegion> _filteredCities;
   CityRegion? _pendingCity;
+  bool _isFetchingGps = false;
+
+  Future<void> _handleUseCurrentLocation() async {
+    if (_isFetchingGps) return;
+    setState(() => _isFetchingGps = true);
+
+    try {
+      final gpsCity = await LocationService.getCurrentCityRegion();
+      if (!mounted) return;
+      Navigator.of(context).pop(gpsCity);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isFetchingGps = false);
+      }
+    }
+  }
 
   static const Map<String, String> _provinceByCode = {
     '11': 'Aceh',
@@ -360,7 +385,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
                       if (widget.onUseCurrentLocation != null) {
                         widget.onUseCurrentLocation!();
                       } else {
-                        Navigator.of(context).pop('USE_GPS');
+                        _handleUseCurrentLocation();
                       }
                     },
                   ),
